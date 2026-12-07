@@ -1,13 +1,16 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getRecipe, recipes } from "@/lib/recipes";
+import { getRecipe, getRecipes } from "@/lib/recipes";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const recipes = await getRecipes();
+
   return recipes.map((recipe) => ({
     id: recipe.id,
   }));
@@ -17,7 +20,7 @@ export async function generateMetadata({
   params,
 }: Props): Promise<Metadata> {
   const { id } = await params;
-  const recipe = getRecipe(id);
+  const recipe = await getRecipe(id);
 
   if (!recipe) {
     return {
@@ -33,7 +36,7 @@ export async function generateMetadata({
 
 export default async function RecipeDetailPage({ params }: Props) {
   const { id } = await params;
-  const recipe = getRecipe(id);
+  const recipe = await getRecipe(id);
 
   if (!recipe) {
     notFound();
